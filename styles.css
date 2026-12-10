@@ -60,3 +60,23 @@ input[type=email]:focus { outline:2px solid #93c5fd; border-color:var(--blue); }
 .done { font-weight:700; color:#047857; }
 .site-foot { text-align:center; color:var(--mut); font-size:.78rem; padding:0 16px 28px; }
 @media (max-width:480px) { .hero-points { grid-template-columns:1fr; } .score-main strong { font-size:2.6rem; } .rank-badge { width:70px; height:70px; font-size:1.9rem; } }
+
+/* v3: テキストを減らし、UIで伝える */
+.site-head { justify-content:center; padding-top:22px; }
+.logo { font-size:1.02rem; }
+.hero { text-align:center; padding:38px 24px 34px; background:linear-gradient(180deg,#ffffff 0%,#f4f8ff 100%); border:1px solid #e3ebfb; }
+.hero .badge { margin-bottom:16px; }
+.hero h1 { font-size:2rem; }
+.hero .lead { max-width:30em; margin:0 auto; }
+.hero-points { grid-template-columns:repeat(3,1fr); max-width:440px; margin:22px auto; }
+.hero-points div { padding:12px 6px; background:#fff; }
+.hero-points strong { font-size:1rem; }
+#q-options { counter-reset: opt; }
+.option { position:relative; padding-left:52px; }
+.option::before { counter-increment: opt; content: counter(opt, upper-alpha); position:absolute; left:14px; top:50%; transform:translateY(-50%); width:26px; height:26px; border-radius:50%; background:#eef2ff; color:var(--blue); font-weight:800; font-size:.85rem; display:flex; align-items:center; justify-content:center; }
+.option.selected::before { background:var(--blue); color:#fff; }
+.report-list { list-style:none; padding:0; display:flex; gap:8px; flex-wrap:wrap; }
+.report-list li { background:#f1f5f9; border-radius:99px; padding:6px 14px; font-size:.9rem; font-weight:600; }
+.optin { justify-content:flex-start; }
+.locked h3 { text-align:left; }
+.summary { color:#334155; }

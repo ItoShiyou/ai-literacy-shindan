@@ -11,9 +11,6 @@
 
   $("title").textContent = C.title;
   $("lead").textContent = C.lead;
-  $("target").textContent = C.target;
-  $("privacy-note").textContent = C.privacyNote;
-  $("mail-purpose").textContent = "利用目的：詳細レポートの送付" + (C.privacyNote ? "。" + C.privacyNote : "") + " メーリングリストへの登録は、上のチェックに同意いただいた場合のみ行います。";
 
   function show(id) { ["scr-start","scr-quiz","scr-result"].forEach(s => $(s).hidden = s !== id); }
 
@@ -70,7 +67,7 @@
     }
     $("r-deviation").textContent = "—";
     $("r-rank").textContent = "—";
-    $("r-summary").textContent = "回答を受け付けました。偏差値・ランクを含む詳細は、下のフォームからメールでお受け取りください（バックエンド未接続時はこの表示になります）。";
+    $("r-summary").textContent = "結果を取得できませんでした。";
   }
   let lastResult = null;
   function fillResult(d) {
@@ -127,8 +124,8 @@
     } catch (e) {
       console.error("report send failed:", e);
       err.textContent = e.message === "demo"
-        ? "現在デモモードです（バックエンド未接続）。GASのURLを設定すると実際に送信されます。"
-        : "送信に失敗しました。時間をおいて再試行してください。（詳細：" + e.message + "）";
-    } finally { sending = false; btn.disabled = false; btn.textContent = "詳細レポートをメールで受け取る"; }
+        ? "送信できませんでした。"
+        : "送信に失敗しました。時間をおいて再度お試しください。";
+    } finally { sending = false; btn.disabled = false; btn.textContent = "レポートを受け取る"; }
   });
 })();
