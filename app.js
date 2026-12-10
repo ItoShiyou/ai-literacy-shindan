@@ -12,9 +12,8 @@
   $("title").textContent = C.title;
   $("lead").textContent = C.lead;
   $("target").textContent = C.target;
-  $("meta").textContent = `全${Q.length}問 ・ 所要時間 約${C.minutes}分`;
   $("privacy-note").textContent = C.privacyNote;
-  $("mail-purpose").textContent = "利用目的：詳細レポートの送付" + (C.privacyNote ? "。" + C.privacyNote : "");
+  $("mail-purpose").textContent = "利用目的：詳細レポートの送付" + (C.privacyNote ? "。" + C.privacyNote : "") + " メーリングリストへの登録は、上のチェックに同意いただいた場合のみ行います。";
 
   function show(id) { ["scr-start","scr-quiz","scr-result"].forEach(s => $(s).hidden = s !== id); }
 
@@ -33,6 +32,8 @@
   function renderQuestion() {
     const q = Q[state.idx];
     $("progress-text").textContent = `${state.idx + 1} / ${Q.length} 問`;
+    $("progress-pct").textContent = Math.round((state.idx + 1) / Q.length * 100) + "%";
+    $("q-remain").textContent = state.idx === Q.length - 1 ? "最後の設問です" : `あと ${Q.length - state.idx - 1} 問`;
     $("bar-fill").style.width = ((state.idx + 1) / Q.length * 100) + "%";
     $("q-axis").textContent = q.axis;
     $("q-text").textContent = q.text;
@@ -68,16 +69,36 @@
     $("r-rank").textContent = "—";
     $("r-summary").textContent = "回答を受け付けました。偏差値・ランクを含む詳細は、下のフォームからメールでお受け取りください（バックエンド未接続時はこの表示になります）。";
   }
+  let lastResult = null;
   function fillResult(d) {
+    lastResult = d;
     $("r-deviation").textContent = d.deviation;
-    $("r-rank").textContent = d.rank;
+    const rankEl = $("r-rank");
+    rankEl.textContent = d.rank;
+    rankEl.className = "rank-badge r" + d.rank;
     $("r-summary").textContent = d.summary || "";
     const ax = $("r-axes"); ax.innerHTML = "";
     (d.axes || []).forEach(a => {
-      const row = document.createElement("p"); row.textContent = `${a.axis}：偏差値 ${a.deviation}`;
-      ax.appendChild(row);
+      const row = document.createElement("div"); row.className = "axis-row";
+      const pct = Math.max(4, Math.min(100, (a.deviation - 20) / 60 * 100));
+      row.innerHTML = "";
+      const head = document.createElement("div"); head.className = "axis-head";
+      const n = document.createElement("span"); n.textContent = a.axis;
+      const v = document.createElement("span"); v.textContent = "偏差値 " + a.deviation;
+      head.appendChild(n); head.appendChild(v);
+      const track = document.createElement("div"); track.className = "axis-track";
+      const fill = document.createElement("div"); fill.className = "axis-fill"; fill.style.width = "0%";
+      track.appendChild(fill); row.appendChild(head); row.appendChild(track); ax.appendChild(row);
+      requestAnimationFrame(() => setTimeout(() => { fill.style.width = pct + "%"; }, 60));
     });
   }
+  $("btn-share-x").onclick = () => {
+    const d = lastResult || { deviation: "—", rank: "—" };
+    const text = `${C.title}の結果は、偏差値${d.deviation}・ランク${d.rank}でした。あなたも測ってみて。`;
+    const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(location.origin + location.pathname);
+    window.open(url, "_blank", "noopener");
+  };
+  $("btn-restart").onclick = () => location.reload();
 
   // FR-04: メールフォーム（バリデーション＋二重送信防止）
   let sending = false, lastSentAt = 0;
@@ -94,16 +115,17 @@
       if (!C.backendEndpoint) throw new Error("demo");
       const res = await fetch(C.backendEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ mode: "report", diagnosisId: C.diagnosisId, email, answers: state.answers,
-          clientTimestamp: new Date().toISOString(), utm, referrer }) });
+          subscribe: $("mail-optin").checked, clientTimestamp: new Date().toISOString(), utm, referrer }) });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "送信に失敗しました。");
       if (typeof data.deviation === "number") fillResult(data);
       lastSentAt = Date.now();
       $("mail-done").hidden = false; $("mail-form").hidden = true;
     } catch (e) {
+      console.error("report send failed:", e);
       err.textContent = e.message === "demo"
         ? "現在デモモードです（バックエンド未接続）。GASのURLを設定すると実際に送信されます。"
-        : "送信に失敗しました。時間をおいて再試行してください。";
+        : "送信に失敗しました。時間をおいて再試行してください。（詳細：" + e.message + "）";
     } finally { sending = false; btn.disabled = false; btn.textContent = "詳細レポートをメールで受け取る"; }
   });
 })();

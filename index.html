@@ -3,56 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>診断</title>
+<title>AI活用リテラシー診断｜偏差値とランクで現在地がわかる</title>
+<meta name="description" content="生成AIを正しく使いこなせているか、全10問・約3分で偏差値とランクを診断。登録不要で結果表示、詳細レポートはメールでお届けします。">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+<header class="site-head"><span class="logo">AI活用リテラシー診断</span><span class="head-note">登録不要・無料</span></header>
 <main id="app">
   <!-- SCR-01 スタート -->
-  <section id="scr-start">
+  <section id="scr-start" class="card hero">
+    <p class="badge">全10問 ・ 約3分 ・ 登録不要</p>
     <h1 id="title"></h1>
-    <p id="lead"></p>
-    <p id="target"></p>
-    <p id="meta"></p>
-    <p class="note">結果（偏差値・ランク）は登録不要で確認できます。</p>
-    <button id="btn-start" class="primary">診断を始める</button>
-    <p class="note" id="privacy-note"></p>
+    <p id="lead" class="lead"></p>
+    <div class="hero-points">
+      <div><strong>偏差値＋ランク</strong><span>その場で結果表示</span></div>
+      <div><strong>3つの観点</strong><span>基礎理解／指示と検証／リスクと実務</span></div>
+      <div><strong>詳細レポート</strong><span>全問の解説つき（メール）</span></div>
+    </div>
+    <p id="target" class="note"></p>
+    <button id="btn-start" class="primary big">診断を始める</button>
+    <p class="note center">結果（偏差値・ランク）は登録なしで確認できます。メールアドレスが必要なのは、詳細レポートを受け取るときだけです。</p>
+    <p class="note center" id="privacy-note"></p>
   </section>
 
   <!-- SCR-02 設問 -->
-  <section id="scr-quiz" hidden>
-    <div class="progress"><span id="progress-text"></span><div class="bar"><div id="bar-fill"></div></div></div>
-    <p id="q-axis" class="axis"></p>
+  <section id="scr-quiz" class="card" hidden>
+    <div class="progress-row"><span id="progress-text"></span><span id="progress-pct"></span></div>
+    <div class="bar"><div id="bar-fill"></div></div>
+    <p id="q-axis" class="axis-chip"></p>
     <h2 id="q-text"></h2>
     <div id="q-options"></div>
-    <button id="btn-back" class="ghost">前の設問に戻る</button>
+    <div class="quiz-foot">
+      <button id="btn-back" class="ghost">← 前の設問に戻る</button>
+      <span class="note" id="q-remain"></span>
+    </div>
   </section>
 
   <!-- SCR-03 簡易結果＋メールゲート -->
-  <section id="scr-result" hidden>
-    <h2>あなたの結果</h2>
-    <p class="big">推定偏差値 <strong id="r-deviation"></strong> ／ ランク <strong id="r-rank"></strong></p>
-    <p id="r-summary"></p>
-    <div id="r-axes"></div>
+  <section id="scr-result" class="card" hidden>
+    <p class="badge">診断結果</p>
+    <div class="score-row">
+      <div class="score-main"><span class="score-label">推定偏差値</span><strong id="r-deviation">—</strong></div>
+      <div class="rank-badge" id="r-rank">—</div>
+    </div>
+    <p id="r-summary" class="summary"></p>
+    <div id="r-axes" class="axes"></div>
+    <div class="share-row">
+      <button id="btn-share-x" class="share">結果をXでシェア</button>
+      <button id="btn-restart" class="ghost">もう一度診断する</button>
+    </div>
 
     <div class="locked">
-      <h3>🔒 詳細レポート（メールでのみ公開）</h3>
-      <ul>
-        <li>全設問の正解と、あなたの回答の正誤</li>
-        <li>各設問の詳細解説</li>
-        <li>今後強化すべき観点と、具体的な改善アクション</li>
+      <h3>🔒 詳細レポートはメールでお届けします</h3>
+      <ul class="report-list">
+        <li><strong>全設問の正誤</strong> ― あなたの回答と正解を並べて確認できます</li>
+        <li><strong>各設問の詳細解説</strong> ― なぜその答えになるのかまで</li>
+        <li><strong>強化すべき観点</strong> ― 弱点に合わせた具体的な改善アクション</li>
       </ul>
-      <div class="blur" aria-hidden="true">解説の全文はメール送信後にのみ届きます。ここには表示されません。</div>
+      <div class="blur" aria-hidden="true">
+        <p>Q1 あなたの回答：……　正解：……</p>
+        <p>解説：もっともらしい誤りは「ハルシネーション」と呼ばれ……</p>
+        <p>強化すべき観点：基礎理解 ― AIの出力は「下書き」であり……</p>
+      </div>
       <form id="mail-form" novalidate>
-        <label>メールアドレス <input id="mail-input" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label class="mail-label">メールアドレス
+          <input id="mail-input" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        </label>
+        <label class="optin"><input id="mail-optin" type="checkbox">
+          <span>今後、AI活用のヒントや新しい診断の案内をメールで受け取る（メーリングリストに登録）</span></label>
         <p class="note" id="mail-purpose"></p>
         <p class="error" id="mail-error" role="alert"></p>
-        <button id="btn-send" class="primary" type="submit">詳細レポートをメールで受け取る</button>
+        <button id="btn-send" class="primary big" type="submit">詳細レポートを無料で受け取る</button>
       </form>
-      <p id="mail-done" hidden>送信しました。受信トレイをご確認ください。届かない場合は迷惑メールフォルダもご確認のうえ、しばらく待って再送してください。</p>
+      <div id="mail-done" hidden>
+        <p class="done">✅ 送信しました。受信トレイをご確認ください。</p>
+        <p class="note">届かない場合は迷惑メールフォルダもご確認のうえ、しばらく待ってから再送してください。</p>
+      </div>
     </div>
   </section>
 </main>
+<footer class="site-foot">AI活用リテラシー診断 ― 偏差値は本診断独自の換算による目安です</footer>
 <script src="./config.js"></script>
 <script src="./app.js"></script>
 </body>
