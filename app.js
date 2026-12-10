@@ -58,12 +58,15 @@
     show("scr-result");
     // バックエンド設定時はスコアのみ先に取得（解説は返さない設計をバックエンド側で担保）
     if (C.backendEndpoint) {
-      try {
-        const res = await fetch(C.backendEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ mode: "scoreOnly", diagnosisId: C.diagnosisId, answers: state.answers }) });
-        const data = await res.json();
-        if (data && typeof data.deviation === "number") { fillResult(data); return; }
-      } catch (e) { /* フォールバックへ */ }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetch(C.backendEndpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ mode: "scoreOnly", diagnosisId: C.diagnosisId, answers: state.answers }) });
+          const data = await res.json();
+          if (data && typeof data.deviation === "number") { fillResult(data); return; }
+        } catch (e) { /* 1回だけリトライしてからフォールバックへ */ }
+        if (attempt === 0) await new Promise(r => setTimeout(r, 1500));
+      }
     }
     $("r-deviation").textContent = "—";
     $("r-rank").textContent = "—";
